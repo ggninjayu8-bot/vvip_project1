@@ -26,20 +26,33 @@ jobs:
 
       - name: Install dependencies and build Android APK
         run: |
-          if [ -f package.json ]; then
-            npm install
-            npx cap init "VVIP PROJECT" com.vvip.project --web-dir=. || true
-            npx cap add android || true
-            npx cap sync android || true
+          mkdir -p www
+          if [ -f index.html ]; then
+            cp index.html www/index.html
           else
-            mkdir -p www
-            cp -r *.html *.py *.txt *.md www/ 2>/dev/null || true
-            npm init -y
-            npm install @capacitor/core @capacitor/cli @capacitor/android
-            npx cap init "VVIP PROJECT" com.vvip.project --web-dir=www
-            npx cap add android
-            npx cap sync android
+            cat <<'EOF' > www/index.html
+          <!DOCTYPE html>
+          <html lang="id">
+          <head>
+            <meta charset="UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+            <title>VVIP PROJECT</title>
+          </head>
+          <body>
+            <h1>VVIP PROJECT</h1>
+            <p>Aplikasi berhasil dibangun.</p>
+          </body>
+          </html>
+          EOF
           fi
+          cp -r *.html *.py *.txt *.md www/ 2>/dev/null || true
+
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "VVIP PROJECT" com.vvip.project --web-dir=www
+          npx cap add android
+          npx cap sync android
+
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -50,13 +63,3 @@ jobs:
           name: VVIP-PROJECT-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Send APK to Telegram
-        if: env.TELEGRAM_BOT_TOKEN != '' && env.TELEGRAM_CHAT_ID != ''
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
-          if [ -f "$APK_PATH" ]; then
-            curl -s -F chat_id="$TELEGRAM_CHAT_ID" -F document=@"$APK_PATH" "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendDocument" > /dev/null
-          fi

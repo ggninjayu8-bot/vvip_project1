@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VVIP PROJECT — Premium Media Downloader & Tools</title>
+  <style>
+    :root {
+      --bg: #070709;
+      --panel: #121215;
+      --panel-2: #18181c;
+      --border: rgba(255, 255, 255, 0.08);
+      --gold: #f5b82e;
+      --gold-soft: rgba(245, 184, 46, 0.14);
+      --crimson: #ef4444;
+      --text: #f5f5f7;
+      --muted: #9a9aa4;
+      --accent-bar: linear-gradient(90deg, #b07cf5, #f5b82e);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(1px 1px at 14% 18%, rgba(255, 255, 255, 0.22), transparent),
+        radial-gradient(1px 1px at 78% 12%, rgba(245, 184, 46, 0.28), transparent),
+        radial-gradient(1.2px 1.2px at 42% 36%, rgba(255, 255, 255, 0.16), transparent),
+        radial-gradient(1px 1px at 88% 48%, rgba(255, 255, 255, 0.18), transparent),
+        radial-gradient(1px 1px at 25% 64%, rgba(245, 184, 46, 0.2), transparent),
+        radial-gradient(1px 1px at 66% 74%, rgba(255, 255, 255, 0.14), transparent);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+
+    /* Intro Splash Video + Skip */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.35s ease;
+    }
+    #intro-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #intro-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    #skip-intro-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 2001;
+      background: rgba(18, 18, 22, 0.85);
+      color: #fff;
+      border: 1px solid rgba(245, 184, 46, 0.65);
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+    }
+    #skip-intro-btn:hover {
+      background: var(--crimson);
+      border-color: var(--crimson);
+    }
+    #sound-intro-btn {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2001;
+      background: rgba(245, 184, 46, 0.92);
+      color: #111;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .app-shell {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    /* Top Header */
+    .top-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .user-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #1b1b20;
+      border: 1px solid rgba(245, 184, 46, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 13px;
+    }
+    .greet-sub { font-size: 10px; color: var(--muted); }
+    .user-name-row { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+    .member-pill {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(245, 184, 46, 0.16);
+      color: var(--gold);
+      border: 1px solid rgba(245, 184, 46, 0.35);
+    }
+    .admin-pill {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(176, 124, 245, 0.18);
+      color: #dcb8ff;
+      border: 1px solid rgba(176, 124, 245, 0.45);
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #141418;
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .icon-btn.gold {
+      background: rgba(245, 184, 46, 0.15);
+      border-color: rgba(245, 184, 46, 0.4);
+      color: var(--gold);
+    }
+
+    /* Edition Banner */
+    .edition-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(90deg, rgba(245, 184, 46, 0.12), rgba(24, 24, 28, 0.92));
+      border: 1px solid rgba(245, 184, 46, 0.28);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .edition-left { display: flex; align-items: center; gap: 10px; }
+    .edition-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(245, 184, 46, 0.18);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+    .edition-title { font-size: 11px; font-weight: 800; color: var(--gold); letter-spacing: 0.3px; }
+    .edition-sub { font-size: 10px; color: var(--muted); }
+    .edition-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: #d4d4dc;
+      background: #17171c;
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Carousel + Mascot Layout */
+    .stage-row {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .mascot-pod {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .mascot-bubble {
+      background: #19191f;
+      border: 1px solid rgba(176, 124, 245, 0.45);
+      color: #e9d8ff;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 4px 7px;
+      border-radius: 9px;
+      text-align: center;
+      line-height: 1.2;
+      max-width: 72px;
+    }
+    .mascot-bot {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 30% 25%, #c79dff, #5c2d91 65%, #24123b);
+      border: 1.5px solid rgba(208, 168, 255, 0.7);
+      box-shadow: 0 0 18px rgba(168, 108, 255, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      animation: floatBot 2.6s ease-in-out infinite;
+    }
+    @keyframes floatBot {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3px); }
+    }
+    .bot-visor {
+      width: 34px;
+      height: 16px;
+      border-radius: 7px;
+      background: #0d0716;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 5px;
+    }
+    .bot-eye {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #7cf7ff;
+      box-shadow: 0 0 6px #7cf7ff;
+    }
+    .bot-mouth {
+      width: 14px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--gold);
+    }
+
+    .cards-carousel {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      padding: 2px;
+    }
+    .cards-carousel::-webkit-scrollbar { display: none; }
+
+    .cat-card {
+      flex: 0 0 148px;
+      height: 176px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      scroll-snap-align: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .cat-card.active {
+      border-color: rgba(245, 184, 46, 0.75);
+      box-shadow: 0 0 24px rgba(245, 184, 46, 0.14);
+      transform: translateY(-2px);
+    }
+    .cat-icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--panel-2);
+      border: 1px solid rgba(245, 184, 46, 0.22);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .cat-title { font-size: 14px; font-weight: 700; }
+    .cat-sub { font-size: 10px; color: var(--muted); }
+    .cat-open { font-size: 11px; font-weight: 700; color: var(--gold); margin-top: 2px; }
+
+    .active-cat-banner { text-align: center; margin-bottom: 8px; }
+    .active-cat-title { font-size: 15px; font-weight: 800; color: var(--gold); }
+    .active-cat-sub { font-size: 11px; color: var(--muted); }
+    .dots-row { display: flex; justify-content: center; gap: 5px; margin-bottom: 14px; }
+    .dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      transition: all 0.2s ease;
+    }
+    .dot.active { width: 14px; border-radius: 999px; background: var(--gold); }
+
+    .slider-controls {
+      display: grid;
+      grid-template-columns: 36px 1fr 36px;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .nav-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .gradient-track {
+      height: 36px;
+      border-radius: 11px;
+      background: var(--accent-bar);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #111;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .module-list { display: flex; flex-direction: column; gap: 8px; }
+    .module-row {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .module-row:hover {
+      border-color: rgba(245, 184, 46, 0.55);
+      background: var(--panel-2);
+    }
+    .module-left { display: flex; align-items: center; gap: 11px; }
+    .module-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--gold-soft);
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .module-name { font-size: 13px; font-weight: 700; }
+    .module-desc { font-size: 10px; color: var(--muted); }
+    .module-arrow { color: var(--muted); font-size: 15px; }
+
+    /* Interactive Workspace */
+    #tool-workspace {
+      display: none;
+      margin-top: 16px;
+      background: var(--panel);
+      border: 1px solid rgba(245, 184, 46, 0.45);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .ws-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .ws-title { font-size: 14px; font-weight: 800; color: var(--gold); }
+    .ws-close {
+      background: #1f1f26;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    label.ws-label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+    input.ws-input, select.ws-select, textarea.ws-textarea {
+      width: 100%;
+      background: #0b0b0e;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+    button.ws-btn {
+      width: 100%;
+      background: var(--gold);
+      color: #111;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    button.ws-btn-sec {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--gold);
+      border: 1px solid rgba(245, 184, 46, 0.4);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    button.ws-btn-danger {
+      width: 100%;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 8px;
+    }
+    .ws-output {
+      margin-top: 8px;
+      background: #0b0b0e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      color: #e4e4ec;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .file-pill {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #0e0e13;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      margin-top: 6px;
+      font-size: 12px;
+    }
+    .file-pill a {
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 11px;
+    }
+    .file-del-btn {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(12, 12, 15, 0.95);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      z-index: 900;
+    }
+    .bottom-nav-inner {
+      max-width: 520px;
+      margin: 0 auto;
+      height: 60px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+    }
+    .bnav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 10px;
+      color: var(--muted);
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+    .bnav-item.active { color: var(--gold); font-weight: 700; }
+    .bnav-fab {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--gold);
+      color: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 900;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <!-- Video Intro + Sound + Skip -->
+  <div id="intro-overlay" onclick="enableIntroSound()">
+    <video id="intro-video" src="assets/intro.mp4" autoplay muted playsinline></video>
+    <button id="sound-intro-btn" type="button" onclick="event.stopPropagation(); enableIntroSound()">🔊 Nyalakan Suara</button>
+    <button id="skip-intro-btn" type="button" onclick="event.stopPropagation(); closeIntro()">Lewati &gt;&gt;</button>
+  </div>
+
+  <div class="app-shell">
+    <div class="top-header">
+      <div class="user-box">
+        <div class="avatar-circle">A</div>
+        <div>
+          <div class="greet-sub">Halo, Admin!</div>
+          <div class="user-name-row">
+            <span>vvip_project</span>
+            <span class="member-pill">VVIP</span>
+            <span class="admin-pill">ADMIN</span>
+          </div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn gold" type="button" title="Putar Ulang Intro" onclick="openIntro()">▶</button>
+        <button class="icon-btn" type="button" title="Admin Panel" onclick="openToolById('vvip-admin-panel')">🛡</button>
+        <button class="icon-btn" type="button" title="File &amp; Output" onclick="openToolById('vvip-files')">📂</button>
+      </div>
+    </div>
+
+    <div class="edition-banner">
+      <div class="edition-left">
+        <div class="edition-icon">✦</div>
+        <div>
+          <div class="edition-title">VVIP PROJECT</div>
+          <div class="edition-sub">Admin Control • Media Downloader &amp; Tools</div>
+        </div>
+      </div>
+      <div class="edition-badge">★ Admin VVIP</div>
+    </div>
+
+    <div class="stage-row">
+      <div class="mascot-pod" onclick="cycleMascotTip()">
+        <div id="mascot-tip" class="mascot-bubble">Admin siap jalan!</div>
+        <div class="mascot-bot">
+          <div class="bot-visor">
+            <span class="bot-eye"></span>
+            <span class="bot-eye"></span>
+          </div>
+          <div class="bot-mouth"></div>
+        </div>
+      </div>
+
+      <div id="cards-carousel" class="cards-carousel"></div>
+    </div>
+
+    <div class="active-cat-banner">
+      <div id="active-cat-title" class="active-cat-title">✦ Downloader ✦</div>
+      <div id="active-cat-sub" class="active-cat-sub">Video MP4 &amp; Audio MP3</div>
+    </div>
+    <div id="dots-row" class="dots-row"></div>
+
+    <div class="slider-controls">
+      <button class="nav-arrow" type="button" onclick="stepCategory(-1)">‹</button>
+      <div id="gradient-bar" class="gradient-track" onclick="stepCategory(1)">GESER KATEGORI • VVIP PROJECT</div>
+      <button class="nav-arrow" type="button" onclick="stepCategory(1)">›</button>
+    </div>
+
+    <div class="section-label">✦ Pilih modul <span id="module-count" style="opacity:0.7;">( 3 )</span></div>
+    <div id="module-list" class="module-list"></div>
+
+    <div id="tool-workspace">
+      <div class="ws-header">
+        <span id="ws-title" class="ws-title">Tool</span>
+        <button class="ws-close" type="button" onclick="closeWorkspace()">Tutup</button>
+      </div>
+      <div id="ws-body"></div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="bnav-item active" type="button" onclick="setBottomTab(0)">
+        <span>🏠</span>
+        <span>Home</span>
+      </button>
+      <button class="bnav-item" type="button" onclick="setBottomTab(1)">
+        <span>📥</span>
+        <span>Download</span>
+      </button>
+      <button class="bnav-item" type="button" onclick="setBottomTab(2)">
+        <div class="bnav-fab">⊞</div>
+      </button>
+      <button class="bnav-item" type="button" onclick="setBottomTab(3)">
+        <span>🛡</span>
+        <span>Admin</span>
+      </button>
+      <button class="bnav-item" type="button" onclick="setBottomTab(4)">
+        <span>📂</span>
+        <span>Files</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const CATEGORIES = [
+      {
+        id: "downloader",
+        icon: "⬇",
+        title: "Downloader",
+        sub: "Video MP4 & Audio MP3",
+        barColor: "linear-gradient(90deg, #b07cf5, #f5b82e)",
+        modules: [
+          { id: "vvip-dl", name: "VVIP Media Downloader", desc: "Cek info media & unduh MP4 / MP3 ke downloads/", badge: "DL" },
+          { id: "vvip-bitrate", name: "Audio Bitrate Calculator", desc: "Hitung perkiraan ukuran MP3 128/192/320 kbps", badge: "MP3" },
+          { id: "vvip-timecode", name: "Clip Timecode Helper", desc: "Hitung durasi potong mulai - durasi", badge: "CUT" }
+        ]
+      },
+      {
+        id: "bonus-tools",
+        icon: "🛠",
+        title: "Bonus Tools",
+        sub: "Ekstrak MP3, Trim & Bundle ZIP",
+        barColor: "linear-gradient(90deg, #f5b82e, #ff7a45)",
+        modules: [
+          { id: "vvip-extract", name: "Ekstrak Audio ke MP3", desc: "Ambil audio dari file tersimpan ke tools_output/", badge: "MP3" },
+          { id: "vvip-trim", name: "Potong Durasi Media (Trim)", desc: "Potong klip berdasarkan detik mulai & durasi", badge: "TRIM" },
+          { id: "vvip-zip", name: "Bundle Semua File Jadi ZIP", desc: "Satukan hasil unduhan & olahan ke satu file ZIP", badge: "ZIP" }
+        ]
+      },
+      {
+        id: "admin-zone",
+        icon: "🛡",
+        title: "Admin Panel",
+        sub: "Statistik, Bersih Folder & Riwayat",
+        barColor: "linear-gradient(90deg, #56ccf2, #b07cf5)",
+        modules: [
+          { id: "vvip-admin-panel", name: "Status Server & Kontrol Admin", desc: "Cek uptime, ffmpeg, riwayat & bersihkan folder", badge: "ADM" },
+          { id: "vvip-files", name: "Daftar File Tersimpan", desc: "Unduh langsung atau hapus file di server", badge: "DIR" },
+          { id: "vvip-notes", name: "Catatan Cepat Admin", desc: "Simpan catatan admin atau link penting", badge: "MEMO" }
+        ]
+      }
+    ];
+
+    const MASCOT_TIPS = [
+      "Admin siap jalan!",
+      "Cek status di Admin Panel.",
+      "Klik ▶ buat ulang intro.",
+      "Bersihkan folder saat penuh."
+    ];
+    let tipIdx = 0;
+    let activeCatIndex = 0;
+
+    function updateSoundButtonLabel(isMuted) {
+      const btn = document.getElementById("sound-intro-btn");
+      if (!btn) return;
+      btn.textContent = isMuted ? "🔊 Nyalakan Suara" : "🔊 Suara Aktif";
+    }
+
+    function enableIntroSound() {
+      const vid = document.getElementById("intro-video");
+      if (!vid) return;
+      vid.muted = false;
+      vid.volume = 1.0;
+      vid.play().then(() => {
+        updateSoundButtonLabel(false);
+      }).catch(() => {
+        vid.muted = true;
+        vid.play().catch(() => {});
+        updateSoundButtonLabel(true);
+      });
+    }
+
+    function openIntro() {
+      const ov = document.getElementById("intro-overlay");
+      const vid = document.getElementById("intro-video");
+      ov.style.display = "flex";
+      requestAnimationFrame(() => ov.classList.remove("hidden"));
+      vid.currentTime = 0;
+      vid.muted = false;
+      vid.volume = 1.0;
+      vid.play().then(() => {
+        updateSoundButtonLabel(false);
+      }).catch(() => {
+        vid.muted = true;
+        vid.play().catch(() => {});
+        updateSoundButtonLabel(true);
+      });
+    }
+
+    function closeIntro() {
+      const ov = document.getElementById("intro-overlay");
+      const vid = document.getElementById("intro-video");
+      vid.pause();
+      ov.classList.add("hidden");
+      setTimeout(() => { ov.style.display = "none"; }, 350);
+    }
+
+    document.getElementById("intro-video").addEventListener("ended", closeIntro);
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const skipOnStart = localStorage.getItem("vvip_skip_intro_on_load") === "1";
+      const vid = document.getElementById("intro-video");
+      if (skipOnStart) {
+        closeIntro();
+        return;
+      }
+      if (vid) {
+        vid.muted = false;
+        vid.volume = 1.0;
+        vid.play().then(() => {
+          updateSoundButtonLabel(false);
+        }).catch(() => {
+          vid.muted = true;
+          updateSoundButtonLabel(true);
+          vid.play().catch(() => {});
+        });
+      }
+    });
+
+    function cycleMascotTip() {
+      tipIdx = (tipIdx + 1) % MASCOT_TIPS.length;
+      document.getElementById("mascot-tip").textContent = MASCOT_TIPS[tipIdx];
+    }
+
+    function renderCarousel() {
+      const carousel = document.getElementById("cards-carousel");
+      const dots = document.getElementById("dots-row");
+
+      carousel.innerHTML = CATEGORIES.map((c, idx) => `
+        <div class="cat-card ${idx === activeCatIndex ? "active" : ""}" onclick="selectCategory(${idx})">
+          <div class="cat-icon-box">${c.icon}</div>
+          <div class="cat-title">${c.title}</div>
+          <div class="cat-sub">${c.sub}</div>
+          <div class="cat-open">Buka →</div>
+        </div>
+      `).join("");
+
+      dots.innerHTML = CATEGORIES.map((_, idx) => `
+        <span class="dot ${idx === activeCatIndex ? "active" : ""}"></span>
+      `).join("");
+
+      const current = CATEGORIES[activeCatIndex];
+      document.getElementById("active-cat-title").textContent = `✦ ${current.title} ✦`;
+      document.getElementById("active-cat-sub").textContent = current.sub;
+      document.getElementById("gradient-bar").style.background = current.barColor;
+      document.getElementById("module-count").textContent = `( ${current.modules.length} )`;
+
+      const modList = document.getElementById("module-list");
+      modList.innerHTML = current.modules.map(m => `
+        <div class="module-row" onclick="openToolById('${m.id}')">
+          <div class="module-left">
+            <div class="module-badge">${m.badge}</div>
+            <div>
+              <div class="module-name">${m.name}</div>
+              <div class="module-desc">${m.desc}</div>
+            </div>
+          </div>
+          <div class="module-arrow">›</div>
+        </div>
+      `).join("");
+
+      const cardEl = carousel.children[activeCatIndex];
+      if (cardEl) cardEl.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
+
+    function selectCategory(idx) {
+      activeCatIndex = ((idx % CATEGORIES.length) + CATEGORIES.length) % CATEGORIES.length;
+      renderCarousel();
+    }
+
+    function stepCategory(delta) {
+      selectCategory(activeCatIndex + delta);
+    }
+
+    function setBottomTab(tabIdx) {
+      document.querySelectorAll(".bnav-item").forEach((el, i) => {
+        el.classList.toggle("active", i === tabIdx);
+      });
+      if (tabIdx === 0) closeWorkspace();
+      else if (tabIdx === 1) { selectCategory(0); openToolById("vvip-dl"); }
+      else if (tabIdx === 2) selectCategory(1);
+      else if (tabIdx === 3) { selectCategory(2); openToolById("vvip-admin-panel"); }
+      else if (tabIdx === 4) { selectCategory(2); openToolById("vvip-files"); }
+    }
+
+    function closeWorkspace() {
+      document.getElementById("tool-workspace").style.display = "none";
+    }
+
+    async function loadFileOptions(selectId) {
+      const sel = document.getElementById(selectId);
+      if (!sel) return;
+      try {
+        const res = await fetch("/api/files");
+        const data = await res.json();
+        const combined = [...(data.files || []), ...((data.outputs || []).filter(o => !o.name.endsWith(".zip")))];
+        if (!combined.length) {
+          sel.innerHTML = '<option value="">-- Belum ada file media --</option>';
+        } else {
+          sel.innerHTML = combined.map(f => `<option value="${f.name}">${f.name}</option>`).join("");
+        }
+      } catch (_) {
+        sel.innerHTML = '<option value="">-- Gagal memuat file --</option>';
+      }
+    }
+
+    function openToolById(id) {
+      const ws = document.getElementById("tool-workspace");
+      const title = document.getElementById("ws-title");
+      const body = document.getElementById("ws-body");
+      ws.style.display = "block";
+
+      if (id === "vvip-admin-panel") {
+        const skipChecked = localStorage.getItem("vvip_skip_intro_on_load") === "1" ? "checked" : "";
+        title.textContent = "Panel Admin — VVIP PROJECT";
+        body.innerHTML = `
+          <div id="admin-stats-box" class="ws-output">Memuat statistik server admin...</div>
+          <br/>
+          <label class="ws-label" style="display:flex;align-items:center;gap:8px;color:var(--text);cursor:pointer;">
+            <input id="adm-skip-intro" type="checkbox" ${skipChecked} onchange="toggleSkipIntroOnLoad(this.checked)" />
+            Lewati video intro otomatis saat membuka halaman
+          </label>
+          <button class="ws-btn-sec" type="button" onclick="loadAdminStats()">Refresh Statistik &amp; Riwayat</button>
+          <button class="ws-btn-danger" type="button" onclick="adminClearFolder('outputs')">Bersihkan Folder tools_output/</button>
+          <button class="ws-btn-danger" type="button" onclick="adminClearFolder('downloads')">Bersihkan Folder downloads/</button>
+          <div id="adm-action-out" class="ws-output">Mode Admin aktif.</div>
+        `;
+        loadAdminStats();
+      } else if (id === "vvip-dl") {
+        title.textContent = "VVIP Media Downloader";
+        body.innerHTML = `
+          <label class="ws-label">URL Media</label>
+          <input id="dl-url" class="ws-input" placeholder="Tempel URL video / media di sini..." />
+          <label class="ws-label">Format</label>
+          <select id="dl-fmt" class="ws-select">
+            <option value="mp4">Video (MP4)</option>
+            <option value="mp3">Audio (MP3)</option>
+          </select>
+          <label class="ws-label">Kualitas / Bitrate</label>
+          <select id="dl-qual" class="ws-select">
+            <option value="best">Kualitas Terbaik (Auto)</option>
+            <option value="1080">1080p Full HD</option>
+            <option value="720">720p HD</option>
+            <option value="480">480p SD</option>
+            <option value="192">192 kbps (MP3)</option>
+            <option value="320">320 kbps (MP3)</option>
+          </select>
+          <button class="ws-btn-sec" type="button" onclick="checkMediaInfo()">Cek Info Media</button>
+          <button class="ws-btn" type="button" onclick="startDownload()">Mulai Download</button>
+          <div id="ws-out" class="ws-output">Siap mengunduh.</div>
+        `;
+      } else if (id === "vvip-extract") {
+        title.textContent = "Ekstrak Audio ke MP3";
+        body.innerHTML = `
+          <label class="ws-label">Pilih File Media</label>
+          <select id="ext-file" class="ws-select"></select>
+          <label class="ws-label">Bitrate MP3</label>
+          <select id="ext-kbps" class="ws-select">
+            <option value="192">192 kbps</option>
+            <option value="320">320 kbps</option>
+            <option value="128">128 kbps</option>
+          </select>
+          <button class="ws-btn" type="button" onclick="runExtractAudio()">Ekstrak MP3</button>
+          <div id="ws-out" class="ws-output">Pilih file lalu klik Ekstrak MP3.</div>
+        `;
+        loadFileOptions("ext-file");
+      } else if (id === "vvip-trim") {
+        title.textContent = "Potong Durasi Media (Trim)";
+        body.innerHTML = `
+          <label class="ws-label">Pilih File Media</label>
+          <select id="trim-file" class="ws-select"></select>
+          <label class="ws-label">Mulai (detik)</label>
+          <input id="trim-start" class="ws-input" type="number" min="0" value="0" />
+          <label class="ws-label">Durasi (detik)</label>
+          <input id="trim-dur" class="ws-input" type="number" min="1" value="15" />
+          <button class="ws-btn" type="button" onclick="runTrim()">Potong Media</button>
+          <div id="ws-out" class="ws-output">Atur detik mulai dan durasi.</div>
+        `;
+        loadFileOptions("trim-file");
+      } else if (id === "vvip-zip") {
+        title.textContent = "Bundle Semua File Jadi ZIP";
+        body.innerHTML = `
+          <button class="ws-btn" type="button" onclick="runZipAll()">Buat Bundle ZIP</button>
+          <div id="ws-out" class="ws-output">Mengemas semua file media ke dalam satu ZIP.</div>
+        `;
+      } else if (id === "vvip-files") {
+        title.textContent = "File di downloads/ & tools_output/";
+        body.innerHTML = `
+          <button class="ws-btn-sec" type="button" onclick="renderFileManager()">Refresh Daftar File</button>
+          <div id="file-mgr-list" class="ws-output">Memuat daftar file...</div>
+        `;
+        renderFileManager();
+      } else if (id === "vvip-bitrate") {
+        title.textContent = "Audio Bitrate Calculator";
+        body.innerHTML = `
+          <label class="ws-label">Durasi (menit)</label>
+          <input id="bc-min" class="ws-input" type="number" min="0.1" step="0.5" value="4" />
+          <label class="ws-label">Bitrate (kbps)</label>
+          <select id="bc-kbps" class="ws-select">
+            <option value="128">128 kbps</option>
+            <option value="192" selected>192 kbps</option>
+            <option value="320">320 kbps</option>
+          </select>
+          <button class="ws-btn" type="button" onclick="calcBitrate()">Hitung Ukuran</button>
+          <div id="ws-out" class="ws-output">Hasil estimasi akan tampil di sini.</div>
+        `;
+      } else if (id === "vvip-timecode") {
+        title.textContent = "Clip Timecode Helper";
+        body.innerHTML = `
+          <label class="ws-label">Detik Mulai</label>
+          <input id="tc-start" class="ws-input" type="number" min="0" value="0" />
+          <label class="ws-label">Detik Selesai</label>
+          <input id="tc-end" class="ws-input" type="number" min="1" value="30" />
+          <button class="ws-btn" type="button" onclick="calcTimecode()">Hitung Durasi</button>
+          <div id="ws-out" class="ws-output">Hasil durasi akan tampil di sini.</div>
+        `;
+      } else {
+        title.textContent = "Catatan Cepat Admin";
+        const saved = localStorage.getItem("vvip_project_note") || "";
+        body.innerHTML = `
+          <textarea id="vvip-note-box" class="ws-textarea" rows="4" placeholder="Tulis catatan admin...">${saved}</textarea>
+          <button class="ws-btn" type="button" onclick="saveVvipNote()">Simpan Catatan</button>
+          <div id="ws-out" class="ws-output">${saved ? "Catatan termuat." : "Belum ada catatan."}</div>
+        `;
+      }
+      ws.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function toggleSkipIntroOnLoad(checked) {
+      localStorage.setItem("vvip_skip_intro_on_load", checked ? "1" : "0");
+      const out = document.getElementById("adm-action-out");
+      if (out) {
+        out.textContent = checked
+          ? "Intro otomatis dilewati saat halaman dimuat (masih bisa diputar lewat tombol ▶)."
+          : "Intro otomatis diputar saat halaman dimuat.";
+      }
+    }
+
+    async function loadAdminStats() {
+      const box = document.getElementById("admin-stats-box");
+      if (!box) return;
+      try {
+        const res = await fetch("/api/admin/stats");
+        const d = await res.json();
+        if (!d.ok) { box.textContent = "Gagal memuat statistik admin."; return; }
+        const histText = (d.history && d.history.length)
+          ? d.history.map(h => `- [${h.time}] ${h.title} (${h.format}/${h.quality})`).join("
+")
+          : "- Belum ada riwayat unduhan";
+        box.textContent = `Role: ${d.role.toUpperCase()}
+Uptime: ${d.uptime}
+Status Download: ${d.last_status}
+File downloads/: ${d.downloads_count} (${d.downloads_mb} MB)
+File tools_output/: ${d.outputs_count} (${d.outputs_mb} MB)
+FFmpeg: ${d.ffmpeg_installed ? "Terpasang" : "Belum ada"}
+
+Riwayat Terbaru:
+${histText}`;
+      } catch (_) {
+        box.textContent = "Gagal menghubungi endpoint /api/admin/stats.";
+      }
+    }
+
+    async function adminClearFolder(target) {
+      const out = document.getElementById("adm-action-out");
+      if (!confirm(`Hapus semua file di folder ${target}/?`)) return;
+      try {
+        const res = await fetch("/api/admin/clear", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ target })
+        });
+        const d = await res.json();
+        if (out) out.textContent = d.message || "Selesai.";
+        loadAdminStats();
+      } catch (_) {
+        if (out) out.textContent = "Gagal membersihkan folder.";
+      }
+    }
+
+    async function checkMediaInfo() {
+      const url = document.getElementById("dl-url").value.trim();
+      const out = document.getElementById("ws-out");
+      if (!url) { out.textContent = "Masukkan URL media dulu."; return; }
+      out.textContent = "Mengambil info media...";
+      try {
+        const res = await fetch("/api/info", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+        const d = await res.json();
+        if (!res.ok || !d.ok) { out.textContent = d.message || "Gagal mengambil info."; return; }
+        out.textContent = `Judul: ${d.info.title}
+Sumber: ${d.info.extractor}
+Uploader: ${d.info.uploader}
+Durasi: ${d.info.duration}`;
+      } catch (_) {
+        out.textContent = "Gagal menghubungi server di http://127.0.0.1:5000";
+      }
+    }
+
+    async function startDownload() {
+      const url = document.getElementById("dl-url").value.trim();
+      const format = document.getElementById("dl-fmt").value;
+      const quality = document.getElementById("dl-qual").value;
+      const out = document.getElementById("ws-out");
+      if (!url) { out.textContent = "Masukkan URL media dulu."; return; }
+      out.textContent = "Memulai unduhan...";
+      try {
+        const res = await fetch("/api/download", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, format, quality })
+        });
+        const d = await res.json();
+        out.textContent = d.message || "Diproses...";
+        const timer = setInterval(async () => {
+          const stRes = await fetch("/api/status");
+          const st = await stRes.json();
+          out.textContent = `${st.message || ""} (${Number(st.progress || 0).toFixed(1)}%)`;
+          if (st.status === "done" || st.status === "error") clearInterval(timer);
+        }, 900);
+      } catch (_) {
+        out.textContent = "Pastikan server Python berjalan di http://127.0.0.1:5000";
+      }
+    }
+
+    async function runExtractAudio() {
+      const filename = document.getElementById("ext-file").value;
+      const bitrate = document.getElementById("ext-kbps").value;
+      const out = document.getElementById("ws-out");
+      if (!filename) { out.textContent = "Pilih file sumber dulu."; return; }
+      out.textContent = "Mengekstrak MP3...";
+      const res = await fetch("/api/tools/extract-audio", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename, bitrate })
+      });
+      const d = await res.json();
+      out.textContent = d.message || "Selesai.";
+    }
+
+    async function runTrim() {
+      const filename = document.getElementById("trim-file").value;
+      const start = document.getElementById("trim-start").value;
+      const duration = document.getElementById("trim-dur").value;
+      const out = document.getElementById("ws-out");
+      if (!filename) { out.textContent = "Pilih file sumber dulu."; return; }
+      out.textContent = "Memotong durasi...";
+      const res = await fetch("/api/tools/trim", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ filename, start, duration })
+      });
+      const d = await res.json();
+      out.textContent = d.message || "Selesai.";
+    }
+
+    async function runZipAll() {
+      const out = document.getElementById("ws-out");
+      out.textContent = "Mengemas bundle ZIP...";
+      const res = await fetch("/api/tools/zip-all", { method: "POST" });
+      const d = await res.json();
+      out.textContent = d.message || "Selesai.";
+    }
+
+    async function deleteSingleFile(filename) {
+      if (!confirm(`Hapus file "${filename}"?`)) return;
+      const res = await fetch(`/api/files/${encodeURIComponent(filename)}`, { method: "DELETE" });
+      const d = await res.json();
+      if (d.ok) renderFileManager();
+    }
+
+    async function renderFileManager() {
+      const box = document.getElementById("file-mgr-list");
+      try {
+        const res = await fetch("/api/files");
+        const d = await res.json();
+        const dl = d.files || [];
+        const op = d.outputs || [];
+        let html = "<strong>downloads/:</strong><br/>";
+        html += dl.length
+          ? dl.map(f => `<div class="file-pill"><span>${f.name} (${f.size_mb} MB)</span><span style="display:flex;gap:8px;align-items:center;"><a href="/downloads/${encodeURIComponent(f.name)}">Unduh</a><button class="file-del-btn" type="button" onclick="deleteSingleFile('${f.name.replace(/'/g, "\'")}')">Hapus</button></span></div>`).join("")
+          : "Kosong<br/>";
+        html += "<br/><strong>tools_output/:</strong><br/>";
+        html += op.length
+          ? op.map(f => `<div class="file-pill"><span>${f.name} (${f.size_mb} MB)</span><span style="display:flex;gap:8px;align-items:center;"><a href="/outputs/${encodeURIComponent(f.name)}">Unduh</a><button class="file-del-btn" type="button" onclick="deleteSingleFile('${f.name.replace(/'/g, "\'")}')">Hapus</button></span></div>`).join("")
+          : "Kosong";
+        box.innerHTML = html;
+      } catch (_) {
+        box.textContent = "Gagal memuat daftar file.";
+      }
+    }
+
+    function calcBitrate() {
+      const mins = Math.max(0.1, Number(document.getElementById("bc-min").value || 1));
+      const kbps = Number(document.getElementById("bc-kbps").value || 192);
+      const mb = ((kbps * 1000 / 8) * (mins * 60)) / (1024 * 1024);
+      document.getElementById("ws-out").textContent = `Perkiraan ukuran: ~${mb.toFixed(2)} MB (${mins} menit @ ${kbps} kbps)`;
+    }
+
+    function calcTimecode() {
+      const s = Number(document.getElementById("tc-start").value || 0);
+      const e = Number(document.getElementById("tc-end").value || 0);
+      const dur = Math.max(0, e - s);
+      document.getElementById("ws-out").textContent = `Mulai: ${s}s • Selesai: ${e}s • Durasi: ${dur} detik`;
+    }
+
+    function saveVvipNote() {
+      const v = document.getElementById("vvip-note-box").value;
+      localStorage.setItem("vvip_project_note", v);
+      document.getElementById("ws-out").textContent = "Catatan tersimpan.";
+    }
+
+    renderCarousel();
+  </script>
+</body>
+</html>
